@@ -503,3 +503,33 @@ test('supports wildcard prefix that matches IP addresses and ports', () => {
 test('wildcard prefix does not match when no scheme is present', () => {
   expect(extractPathFromURL(['*'], 'some/path/without/scheme')).toBeUndefined();
 });
+
+test('matches the scheme and host of a prefix in any case', () => {
+  expect(extractPathFromURL(['myapp://'], 'MYAPP://user/1')).toBe('/user/1');
+  expect(extractPathFromURL(['myapp://'], 'MyApp://User/1')).toBe('/User/1');
+
+  expect(
+    extractPathFromURL(['https://example.com'], 'HTTPS://EXAMPLE.COM/user/1')
+  ).toBe('/user/1');
+  expect(
+    extractPathFromURL(['https://example.com'], 'https://Example.com/User/1')
+  ).toBe('/User/1');
+  expect(
+    extractPathFromURL(['https://*.example.com'], 'https://App.Example.com/a')
+  ).toBe('/a');
+  expect(
+    extractPathFromURL(
+      ['https://example.com'],
+      'https://EXAMPLE.com.evil.com/a'
+    )
+  ).toBeUndefined();
+});
+
+test('matches the path of a prefix case-sensitively', () => {
+  expect(
+    extractPathFromURL(['https://example.com/app'], 'https://EXAMPLE.com/app/a')
+  ).toBe('/a');
+  expect(
+    extractPathFromURL(['https://example.com/app'], 'https://example.com/APP/a')
+  ).toBeUndefined();
+});
